@@ -1,0 +1,10 @@
+{
+  "valid_credentials": {
+    "username": "tomsmith",
+    "password": "SuperSecretPassword!"
+  },
+  "invalid_credentials": [
+    { "username": "invalid_user", "password": "wrong_pass", "expected_error": "Your username is invalid!" },
+    { "username": "tomsmith",     "password": "wrong_pass", "expected_error": "Your password is invalid!" }
+  ]
+}

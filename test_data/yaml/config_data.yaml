@@ -1,0 +1,19 @@
+browsers:
+  - chrome
+  - firefox
+
+timeouts:
+  page_load: 30
+  element: 15
+
+test_users:
+  admin:
+    username: tomsmith
+    password: SuperSecretPassword!
+  standard:
+    username: standard_user
+    password: secret_sauce
+
+retry:
+  count: 2
+  delay_seconds: 1

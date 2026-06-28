@@ -1,0 +1,18 @@
+# Core
+selenium==4.21.0
+pytest==7.4.3
+
+# Reporting
+pytest-html==4.1.1
+allure-pytest==2.13.2
+
+# Parallel execution
+pytest-xdist==3.5.0
+
+# Data handling
+openpyxl==3.1.2
+PyYAML==6.0.1
+
+# Utilities
+requests==2.31.0
+webdriver-manager==4.0.1

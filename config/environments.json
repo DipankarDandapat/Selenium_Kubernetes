@@ -1,0 +1,26 @@
+{
+  "dev": {
+    "base_url": "https://the-internet.herokuapp.com",
+    "saucedemo_url": "https://www.saucedemo.com",
+    "selenium_hub": "http://localhost:4444/wd/hub",
+    "implicit_wait": 10,
+    "explicit_wait": 15,
+    "browser": "chrome"
+  },
+  "staging": {
+    "base_url": "https://the-internet.herokuapp.com",
+    "saucedemo_url": "https://www.saucedemo.com",
+    "selenium_hub": "http://selenium-hub:4444/wd/hub",
+    "implicit_wait": 10,
+    "explicit_wait": 20,
+    "browser": "chrome"
+  },
+  "prod": {
+    "base_url": "https://the-internet.herokuapp.com",
+    "saucedemo_url": "https://www.saucedemo.com",
+    "selenium_hub": "http://selenium-hub:4444/wd/hub",
+    "implicit_wait": 15,
+    "explicit_wait": 30,
+    "browser": "chrome"
+  }
+}

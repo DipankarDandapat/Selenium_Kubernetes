@@ -1,0 +1,45 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: selenium-test-runner
+  namespace: selenium-testing
+spec:
+  template:
+    spec:
+      containers:
+      - name: test-runner
+        image: dipankar2025/selenium-test-runner:latest
+        imagePullPolicy: Always
+
+        env:
+        - name: SELENIUM_HUB
+          value: "http://selenium-hub:4444/wd/hub"
+
+        command:
+          - /bin/sh
+          - -c
+
+        args:
+          - |
+            REPORT_FILE="/app/reports/report-$(date +%Y%m%d-%H%M%S).html"
+
+            echo "Generating report: $REPORT_FILE"
+
+            pytest tests/ \
+              -v \
+              --html="$REPORT_FILE" \
+              --self-contained-html \
+              -n 4
+
+        volumeMounts:
+        - name: reports
+          mountPath: /app/reports
+
+      volumes:
+      - name: reports
+        persistentVolumeClaim:
+          claimName: selenium-reports-pvc
+
+      restartPolicy: Never
+
+  backoffLimit: 2
