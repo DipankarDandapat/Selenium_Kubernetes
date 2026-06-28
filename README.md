@@ -8,17 +8,17 @@
 </p>
 
 ## 📋 Table of Contents
-- [Overview](#overview)
-- [Architecture](#architecture)
-- [Prerequisites](#prerequisites)
-- [Project Structure](#project-structure)
-- [Core Kubernetes Concepts](#core-kubernetes-concepts)
-- [Setup Guide](#setup-guide)
-- [Running Tests](#running-tests)
-- [CI/CD with Jenkins](#cicd-with-jenkins)
-- [Scaling](#scaling)
-- [Troubleshooting](#troubleshooting)
-- [Best Practices](#best-practices)
+- [Overview](#-overview)
+- [Architecture](#️-architecture)
+- [Prerequisites](#-prerequisites)
+- [Project Structure](#-project-structure)
+- [Core Kubernetes Concepts](#-core-kubernetes-concepts)
+- [Setup Guide](#-setup-guide)
+- [Running Tests](#-running-tests)
+- [CI/CD with Jenkins](#-cicd-with-jenkins)
+- [Scaling](#-scaling)
+- [Troubleshooting](#-troubleshooting)
+- [Best Practices](#️-best-practices)
 
 ---
 
@@ -421,14 +421,71 @@ spec:
 
 ## 🚀 Setup Guide
 
-### Step 1: Build the Test Runner Image
+### Step 1: Docker Registry Setup
+
+#### Option A: Using Docker Hub (Public Registry)
+
+```bash
+# Login to Docker Hub
+docker login
+
+# Build and tag image
+docker build -t <your-username>/selenium-test-runner:latest -f docker/Dockerfile .
+
+# Push to Docker Hub
+docker push <your-username>/selenium-test-runner:latest
+```
+
+#### Option B: Using Private Registry
+
+```bash
+# Login to private registry
+docker login registry.company.com
+
+# Build and tag image
+docker build -t registry.company.com/<your-username>/selenium-test-runner:latest -f docker/Dockerfile .
+
+# Push to private registry
+docker push registry.company.com/<your-username>/selenium-test-runner:latest
+```
+
+#### Create Kubernetes Registry Secret (for Private Registries)
+
+```bash
+# Create registry secret
+kubectl create secret docker-registry regcred \
+  --docker-server=registry.company.com \
+  --docker-username=<username> \
+  --docker-password=<password> \
+  --docker-email=<email> \
+  -n selenium-testing
+```
+
+Then update your deployment files to use the secret:
+
+```yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: selenium-test-runner
+spec:
+  template:
+    spec:
+      imagePullSecrets:
+      - name: regcred
+      containers:
+      - name: test-runner
+        image: registry.company.com/<username>/selenium-test-runner:latest
+```
+
+### Step 2: Build the Test Runner Image
 
 ```bash
 # Navigate to project directory
 cd c:\Users\Dipankar\PycharmProjects\selenium-k8s-project
 
-# Build Docker image
-docker build -t selenium-test-runner:latest -f docker/Dockerfile .
+# Build Docker image (replace with your registry)
+docker build -t <your-registry>/selenium-test-runner:latest -f docker/Dockerfile .
 ```
 
 **What's in the image?**
@@ -440,7 +497,7 @@ docker build -t selenium-test-runner:latest -f docker/Dockerfile .
 
 ---
 
-### Step 2: Deploy Kubernetes Resources
+### Step 3: Deploy Kubernetes Resources
 
 ```bash
 # Create namespace
@@ -474,7 +531,7 @@ kubectl get pods -n selenium-testing
 
 ---
 
-### Step 3: Verify Selenium Grid
+### Step 4: Verify Selenium Grid
 
 ```bash
 # Check pods
@@ -710,9 +767,10 @@ pipeline {
     agent any
     
     environment {
-        DOCKER_REGISTRY = 'your-registry.com'
+        DOCKER_REGISTRY = 'your-registry.com'  // or 'docker.io' for Docker Hub
         IMAGE_NAME = 'selenium-test-runner'
         K8S_NAMESPACE = 'selenium-testing'
+        DOCKER_CREDENTIALS = 'docker-registry-creds'  // Jenkins credential ID
     }
     
     stages {
@@ -727,10 +785,13 @@ pipeline {
         stage('Build Test Image') {
             steps {
                 script {
-                    def imageTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
-                    docker build -t ${imageTag} -f docker/Dockerfile .
-                    docker push ${imageTag}
-                    env.TEST_IMAGE = imageTag
+                    docker.withRegistry('https://index.docker.io/v1/', env.DOCKER_CREDENTIALS) {
+                        def imageTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
+                        def testImage = docker.build(imageTag, "-f docker/Dockerfile .")
+                        testImage.push()
+                        testImage.push('latest')
+                        env.TEST_IMAGE = imageTag
+                    }
                 }
             }
         }
